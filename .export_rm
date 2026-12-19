@@ -1,0 +1,31 @@
+#!/bin/bash
+
+THIS_DIR="$(dirname "$(readlink -f "$0")")"
+THIS_SCRIPT_NAME="$(basename "$0")"
+
+if [[ "$#" -eq 0 ]]; then
+	echo "" 
+	echo "Please provide one or more names to remove from exports."
+	echo ""
+	echo "Removes the given file(s) from the export file."
+	echo ""
+	echo "Usage:"
+	echo "    $THIS_SCRIPT_NAME <export_name>."
+	echo ""
+	exit 1
+fi
+
+exports=("$@")
+export_file="$THIS_DIR/.exports"
+
+bash -- "$THIS_DIR/.binlink" -u
+
+for export in "${exports[@]}"; do 
+	if grep -q "$export" "$export_file"; then
+		sed -i "/$export/d" "$export_file"
+	else
+		echo "Warning ... export: \"$export\" does not exist in exports. No changes made to export file."
+	fi
+done
+
+bash "$THIS_DIR/.binlink"

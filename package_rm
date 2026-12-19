@@ -1,0 +1,36 @@
+#!/bin/bash
+
+if [[ "$#" -ne 1 ]]; then
+	THIS_SCRIPT_NAME="$(basename "$0")"
+	echo ""
+	echo "Utility for easily deleting packages. Before deletion, the package is unlinked."
+	echo ""
+	echo "Usage: "
+	echo "    $THIS_SCRIPT_NAME <path_to_package_dir>"
+	echo ""
+	exit 1
+fi
+
+path_to_package="$1"
+package_name=$(basename "$path_to_package")
+
+if [[ ! -e "$path_to_package" ]]; then
+	echo "Package: \"$path_to_package\" doesn't exist ... no changes made."
+	exit 1
+fi
+
+if [[ ! -e "$path_to_package/.package" ]]; then
+	echo "Target: \"$path_to_package\" is not a package ... no changes made."
+	exit 1
+fi
+
+read -rp "Are you sure you want to delete the package: \"$package_name\" (y/[n])? " response
+
+if [[ "$response" == "y" ]]; then
+	echo -n "Deleting \"$package_name\" ... "
+	bash -- "$package_name/.binlink" -u
+	rm -rf "$path_to_package" 
+	echo "deletion successful."
+else
+	echo "Aborting deletion ... no changes made."
+fi

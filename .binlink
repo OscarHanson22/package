@@ -1,0 +1,52 @@
+#!/bin/bash
+
+usage() {
+	THIS_SCRIPT_NAME="$(basename "$0")"
+	reason="$1"
+	if [[ -n "$reason" ]]; then
+		echo ""
+		echo "$reason"
+	fi
+	echo ""
+	echo "Links a package to the user's bin directory. Can only be used in a package."
+	echo ""
+	echo "Usage:"
+	echo "    ./$THIS_SCRIPT_NAME [-u(nlink)]"
+	echo ""
+	exit 1
+}
+
+UNLINK="no"
+while getopts ":uh" opt; do
+	case "$opt" in
+		u) UNLINK="yes" ;;
+		h) usage ;;
+		\?) usage "Invalid option: '-$OPTARG'." ;;
+	esac
+done
+shift $((OPTIND - 1))
+
+if [[ "$#" -ne 0 ]]; then
+	usage "Extra arguments provided. Received $#, expected none."
+fi
+
+THIS_DIR="$(dirname "$(readlink -f "$0")")"
+if [[ ! -e "$THIS_DIR/.package" ]]; then
+	usage "Must be called in a package."
+fi
+
+BIN_PATH=$(<"$THIS_DIR/.export_bin_path")
+readarray -t exports < "$THIS_DIR/.exports"
+
+for export in "${exports[@]}"; do
+	if [[ "$UNLINK" == "yes" ]]; then
+		rm "$BIN_PATH/$export"
+	else
+		path_to_export="$THIS_DIR/$export"
+		if [[ -e "$path_to_export" ]]; then
+			ln -sf "$path_to_export" "$BIN_PATH"
+		else
+			echo "Warning ... export: \"$export\" does not exist in package, no link made."
+		fi
+	fi
+done

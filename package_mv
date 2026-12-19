@@ -1,0 +1,25 @@
+#!/bin/bash
+
+
+if [[ "$#" -ne 2 ]]; then
+	THIS_SCRIPT_NAME="$(basename "$0")"
+	echo ""
+	echo "Utility for easily moving packages. After moving, the package's binlink is called."
+	echo ""
+	echo "Usage: "
+	echo "    $THIS_SCRIPT_NAME <path_to_package_dir> <path_to_destination>"
+	echo ""
+	exit 1
+fi
+
+path_to_package="$1"
+package_name=$(basename "$path_to_package")
+destination_path="$2"
+
+if [[ -e "$destination_path/$package_name" ]]; then
+	echo "File: \"$destination_path/$package_name\" already exists ... no changes made."
+	exit 1
+fi
+
+mv "$path_to_package" "$destination_path"
+bash "$destination_path/$package_name/.binlink"
