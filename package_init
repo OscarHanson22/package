@@ -26,14 +26,16 @@ NEW_DOT_PACKAGE="$package_name/.package"
 
 mkdir -p "$NEW_DOT_PACKAGE"
 
-touch_to_package=(
+touch "$package_name/README"
+
+touch_to_dot_package=(
 	"exports"
 )
-for file in "${touch_to_package[@]}"; do
+for file in "${touch_to_dot_package[@]}"; do
 	touch "$NEW_DOT_PACKAGE/$file"
 done
 
-copy_to_package=(
+copy_to_dot_package=(
 	"binlink"
 	"export_path"
 	"export_add"
@@ -41,11 +43,11 @@ copy_to_package=(
 	"script_init"
 	"script_init_template"
 )
-for file in "${copy_to_package[@]}"; do
+for file in "${copy_to_dot_package[@]}"; do
 	cp "$DOT_PACKAGE/$file" "$NEW_DOT_PACKAGE"
 done
 
 bash -- "$NEW_DOT_PACKAGE/script_init" -e "$package_name"
-bash "$NEW_DOT_PACKAGE/binlink"
+bash -- "$NEW_DOT_PACKAGE/binlink"
 
 echo "package initialization successful."
