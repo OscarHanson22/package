@@ -1,0 +1,43 @@
+#!/bin/bash
+
+usage() {
+	THIS_SCRIPT_NAME="$(basename "$0")"
+	reason="$1"
+	if [[ -n "$reason" ]]; then
+		echo ""
+		echo "$reason"
+	fi
+	echo ""
+	echo "Removes the given file(s) from the export file."
+	echo ""
+	echo "Usage:"
+	echo "    $THIS_SCRIPT_NAME <export_name>."
+	echo ""
+	exit 1
+}
+
+if [[ "$#" -eq 0 ]]; then
+	usage "Please provide one or more names to remove from exports."
+fi
+
+DOT_PACKAGE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+THIS_PACKAGE="$(dirname -- "$DOT_PACKAGE")"
+
+if [[ ! -e "$DOT_PACKAGE" ]]; then
+	usage "Must be called in a package."
+fi
+
+exports=("$@")
+export_file="$DOT_PACKAGE/exports"
+
+bash -- "$DOT_PACKAGE/binlink" -u
+
+for export in "${exports[@]}"; do 
+	if grep -q "$export" "$export_file"; then
+		sed -i "/$export/d" "$export_file"
+	else
+		echo "Warning ... export: \"$export\" does not exist in exports. No changes made to export file."
+	fi
+done
+
+bash "$DOT_PACKAGE/binlink"

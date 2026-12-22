@@ -1,6 +1,6 @@
 #!/bin/bash
 
-this_script_name="$(basename "$0")"
+THIS_SCRIPT_NAME="$(basename "$0")"
 
 usage() {
 	reason="$1"
@@ -12,7 +12,7 @@ usage() {
 	echo "Initializes a script in a package. Can only be used in a package."
 	echo ""
 	echo "Usage:"
-	echo "    ./$this_script_name [-e(xport)] <script_name>"
+	echo "    $THIS_SCRIPT_NAME [-e(xport)] <script_name>"
 	echo ""
 	exit 1
 }
@@ -31,17 +31,19 @@ if [[ "$#" -ne 1 ]]; then
 	usage "Please provide a name."
 fi
 
-THIS_DIR="$(dirname "$(readlink -f "$0")")"
-if [[ ! -e "$THIS_DIR/.package" ]]; then
+DOT_PACKAGE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+THIS_PACKAGE="$(dirname -- "$DOT_PACKAGE")"
+
+if [[ ! -e "$DOT_PACKAGE" ]]; then
 	usage "Must be called in a package."
 fi
 
 script_name="$1"
 
-cat < "$THIS_DIR/${this_script_name}_template" > "$THIS_DIR/$script_name"
-chmod +x "$THIS_DIR/$script_name"
+cat < "$DOT_PACKAGE/${THIS_SCRIPT_NAME}_template" > "$THIS_PACKAGE/$script_name"
+chmod +x "$THIS_PACKAGE/$script_name"
 
 if [[ "$EXPORT" == "yes" ]]; then
-	bash -- "$THIS_DIR/.export_add" "$script_name"
+	bash -- "$DOT_PACKAGE/export_add" "$script_name"
 fi
 

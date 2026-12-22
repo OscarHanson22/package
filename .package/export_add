@@ -1,0 +1,41 @@
+#!/bin/bash
+
+usage() {
+ 	THIS_SCRIPT_NAME="$(basename "$0")"
+	reason="$1"
+	if [[ -n "$reason" ]]; then
+		echo ""
+		echo "$reason"
+	fi
+	echo ""
+	echo "Adds the given file(s) to the export file."
+	echo ""
+	echo "Usage:"
+	echo "    $THIS_SCRIPT_NAME <export_names...>"
+	echo ""
+	exit 1
+}
+
+if [[ "$#" -eq 0 ]]; then
+	usage "Please provide one of more names to export."
+fi
+
+DOT_PACKAGE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+THIS_PACKAGE="$(dirname -- "$DOT_PACKAGE")"
+
+if [[ ! -e "$DOT_PACKAGE" ]]; then
+	usage "Must be called in a package."
+fi
+
+exports=("$@")
+export_file="$DOT_PACKAGE/exports"
+
+for export in "${exports[@]}"; do 
+	if [[ -e "$THIS_PACKAGE/$export" ]]; then
+		echo "$export" >> "$export_file"
+	else
+		echo "Warning ... export: \"$export\" does not exist in package. No changes made to export file."
+	fi
+done
+
+bash "$DOT_PACKAGE/binlink"

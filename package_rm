@@ -12,7 +12,7 @@ if [[ "$#" -ne 1 ]]; then
 fi
 
 path_to_package="$1"
-package_name=$(basename "$path_to_package")
+package_name="$(basename "$path_to_package")"
 
 if [[ ! -e "$path_to_package" ]]; then
 	echo "Package: \"$path_to_package\" doesn't exist ... no changes made."
@@ -28,8 +28,8 @@ read -rp "Are you sure you want to delete the package: \"$package_name\" (y/[n])
 
 if [[ "$response" == "y" ]]; then
 	echo -n "Deleting \"$package_name\" ... "
-	bash -- "$package_name/.binlink" -u
-	rm -rf "$path_to_package" 
+	bash -- "$package_name/.package/binlink" -u
+	rm -rf -- "$path_to_package" 
 	echo "deletion successful."
 else
 	echo "Aborting deletion ... no changes made."

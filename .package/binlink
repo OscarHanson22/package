@@ -8,10 +8,10 @@ usage() {
 		echo "$reason"
 	fi
 	echo ""
-	echo "Links a package to the user's bin directory. Can only be used in a package."
+	echo "Links this package to the user's bin directory. Can only be used in a package."
 	echo ""
 	echo "Usage:"
-	echo "    ./$THIS_SCRIPT_NAME [-u(nlink)]"
+	echo "    $THIS_SCRIPT_NAME [-u(nlink)]"
 	echo ""
 	exit 1
 }
@@ -30,21 +30,23 @@ if [[ "$#" -ne 0 ]]; then
 	usage "Extra arguments provided. Received $#, expected none."
 fi
 
-THIS_DIR="$(dirname "$(readlink -f "$0")")"
-if [[ ! -e "$THIS_DIR/.package" ]]; then
+DOT_PACKAGE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+THIS_PACKAGE="$(dirname -- "$DOT_PACKAGE")"
+
+if [[ ! -e "$DOT_PACKAGE" ]]; then
 	usage "Must be called in a package."
 fi
 
-BIN_PATH=$(<"$THIS_DIR/.export_bin_path")
-readarray -t exports < "$THIS_DIR/.exports"
+EXPORT_TO=$(<"$DOT_PACKAGE/export_path")
+readarray -t exports < "$DOT_PACKAGE/exports"
 
 for export in "${exports[@]}"; do
 	if [[ "$UNLINK" == "yes" ]]; then
-		rm "$BIN_PATH/$export"
+		rm "$EXPORT_TO/$export"
 	else
-		path_to_export="$THIS_DIR/$export"
+		path_to_export="$THIS_PACKAGE/$export"
 		if [[ -e "$path_to_export" ]]; then
-			ln -sf "$path_to_export" "$BIN_PATH"
+			ln -sf "$path_to_export" "$EXPORT_TO"
 		else
 			echo "Warning ... export: \"$export\" does not exist in package, no link made."
 		fi
