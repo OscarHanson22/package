@@ -14,11 +14,17 @@ fi
 path_to_package="$1"
 package_name="$(basename "$path_to_package")"
 destination_path="$2"
+new_path_to_package="$destination_path/$package_name"
+new_path_to_dot_package="$new_path_to_package/.package"
 
-if [[ -e "$destination_path/$package_name" ]]; then
-	echo "File: \"$destination_path/$package_name\" already exists ... no changes made."
+if [[ -e "$new_path_to_package" ]]; then
+	echo "File: \"$new_path_to_package\" already exists ... no changes made."
 	exit 1
 fi
 
+if [[ ! -e "$new_path_to_dot_package" ]]; then
+	echo "File: \"$new_path_to_package\" is not a package ... no changes made."
+fi
+
 mv "$path_to_package" "$destination_path"
-bash -- "$destination_path/$package_name/.package/binlink"
+bash -- "$new_path_to_package/.package/binlink"

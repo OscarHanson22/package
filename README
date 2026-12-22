@@ -6,7 +6,7 @@ The main purpose of package is to make it easier...
  - to bundle and move scripts around
  - for scripts to have relative resources
 
-packages are self-contained and have no dependencies other than bash. 
+Packages are self-contained and have no dependencies other than bash. 
 They have exports which are linked to the user's bin directory of choice. 
 
 The structure of a package is as follows...
@@ -24,8 +24,8 @@ some_package/
 
 package provides helpers for dealing with packages...
  - package_init | initializes packages
- - package_mv | moves packages around
- - package_rm | deletes packages
+ - package_mv   | moves packages around
+ - package_rm   | deletes packages
 
 Currently, package also provides some basic github integration...
  - package_repo_init | initializes a github repository for the package, requires "gh" (github cli)

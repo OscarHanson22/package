@@ -1,5 +1,5 @@
 #!/bin/bash
 
-THIS_PACKAGE="$(dirname -- "$(readlink -f -- "$BASH_SOURCE[0]")")"
+THIS_PACKAGE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
 
 echo "Hello World!"

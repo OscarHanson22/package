@@ -26,11 +26,12 @@ fi
 
 read -rp "Are you sure you want to delete the package: \"$package_name\" (y/[n])? " response
 
-if [[ "$response" == "y" ]]; then
-	echo -n "Deleting \"$package_name\" ... "
-	bash -- "$package_name/.package/binlink" -u
-	rm -rf -- "$path_to_package" 
-	echo "deletion successful."
-else
+if [[ "$response" != "y" ]]; then
 	echo "Aborting deletion ... no changes made."
+	exit 1
 fi
+
+echo -n "Deleting \"$package_name\" ... "
+bash -- "$package_name/.package/binlink" -u
+rm -rf -- "$path_to_package" 
+echo "deletion successful."

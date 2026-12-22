@@ -1,0 +1,34 @@
+#!/bin/bash
+
+THIS_PACKAGE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+DOT_PACKAGE="$THIS_PACKAGE/.package"
+
+if [[ ! -e ".package" ]]; then
+	echo "Must be called in a package ... no changes made."
+	exit 1
+fi
+
+package_name="$(basename -- "$PWD")"
+
+echo "Are you sure you want to upgrade the package: \"$package_name\"?"
+echo "The .package directory will be overwritten (besides the files \"exports\" and \"export_path\")."
+echo "Any custom changes will be lost."
+read -rp "Do you wish to continue (y/[n])? " response
+
+if [[ "$response" != "y" ]]; then
+	echo "Upgrade aborted ... no changes made."
+	exit 1
+fi
+
+overwrite_to_dot_package=(
+	"binlink"
+	"export_add"
+	"export_rm"
+	"script_init"
+	"script_init_template"
+)
+echo -n "Upgrading \"$package_name\" ... "
+for file in "${overwrite_to_dot_package[@]}"; do
+	cp "$DOT_PACKAGE/$file" ".package/$file"
+done
+echo "upgrade successful."

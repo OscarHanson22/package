@@ -30,14 +30,32 @@ touch "$package_name/README"
 
 touch_to_dot_package=(
 	"exports"
+	"export_path" 
 )
 for file in "${touch_to_dot_package[@]}"; do
 	touch "$NEW_DOT_PACKAGE/$file"
 done
 
+# resolve user's bin path
+bin_paths=( 
+	"$HOME/bin" # default
+	"$HOME/.local/bin"
+)
+found_bin_path=""
+for bin_path in "${bin_paths[@]}"; do
+	if [[ -e "$bin_path" ]]; then
+		found_bin_path="$bin_path"
+		break
+	fi
+done
+if [[ -z "$bin_path_found" ]]; then
+	bin_path_found="${bin_paths[0]}"
+	touch "$bin_path_found"
+fi
+echo "$bin_path_found" > "$NEW_DOT_PACKAGE/export_path"
+
 copy_to_dot_package=(
 	"binlink"
-	"export_path"
 	"export_add"
 	"export_rm"
 	"script_init"
