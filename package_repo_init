@@ -9,8 +9,7 @@ usage() {
 	fi
 	echo ""
 	echo "Initializes a github repo for a package. Can only be called in a package."
-	echo ""
-	echo "This requires that the user has \"gh\" (github's cli) installed and setup with \"gh auth login\"."
+	echo "\"gh\" (github's cli) is required. Install and setup with \"gh auth login\"."
 	echo ""
 	echo "Usage:"
 	echo "    $THIS_SCRIPT_NAME"
@@ -18,18 +17,15 @@ usage() {
 	exit 1
 }
 
-THIS_PACKAGE="$(dirname "$(readlink -f "$0")")"
-DOT_PACKAGE="$THIS_PACKAGE/.package"
-
-if ! hash gh 2>/dev/null; then
+if ! hash gh 2> /dev/null; then
 	usage "\"gh\" (github cli) is required to use this utility."
 fi
 
-if [[ ! -e "$DOT_PACKAGE" ]]; then
+if [[ ! -e ".package" ]]; then
 	usage "Must be called in a package."
 fi
 
-git init "$THIS_PACKAGE"
-git add "$THIS_PACKAGE"
+git -C "$THIS_PACKAGE" init 
+git -c "$THIS_PACKAGE" add 
 git -C "$THIS_PACKAGE" commit -m "Initial commit."
 gh repo create --source="$THIS_PACKAGE" --private --push

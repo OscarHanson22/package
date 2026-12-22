@@ -1,0 +1,31 @@
+PACKAGE 
+
+package is a package that helps you package your scripts.
+
+The main purpose of package is to make it easier...
+ - to bundle and move scripts around
+ - for scripts to have relative resources
+
+packages are self-contained and have no dependencies other than bash. 
+They have exports which are linked to the user's bin directory of choice. 
+
+The structure of a package is as follows...
+some_package/
+├── .package/
+│   ├── binlink              <-- links this package's "exports" to the path in "export_path"
+│   ├── export_add           <-- a script that adds an export to "exports"
+│   ├── export_path          <-- the path this package should export all of its scripts/executables to
+│   ├── export_rm            <-- a script that removes an export from "exports"
+│   ├── exports              <-- the list of exports
+│   ├── script_init          <-- a script that quickly creates a script file; includes relative pathing
+│   └── script_init_template <-- the template that "script_init" uses
+├── README                   <-- an encouragement of documentation :)
+└── some_package             <-- a starter script with the same name as the package 
+
+package provides helpers for dealing with packages...
+ - package_init | initializes packages
+ - package_mv | moves packages around
+ - package_rm | deletes packages
+
+Currently, package also provides some basic github integration...
+ - package_repo_init | initializes a github repository for the package, requires "gh" (github cli)
