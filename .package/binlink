@@ -41,14 +41,22 @@ EXPORT_TO=$(<"$DOT_PACKAGE/export_path")
 readarray -t exports < "$DOT_PACKAGE/exports"
 
 for export in "${exports[@]}"; do
-	if [[ "$UNLINK" == "yes" ]]; then
-		rm "$EXPORT_TO/$export"
-	else
-		path_to_export="$THIS_PACKAGE/$export"
-		if [[ -e "$path_to_export" ]]; then
-			ln -sf "$path_to_export" "$EXPORT_TO"
-		else
-			echo "Warning ... export: \"$export\" does not exist in package, no link made."
-		fi
+	path_to_link="$EXPORT_TO/$export"
+	if [[ -e "$path_to_link" && ! -L "$path_to_link" ]]; then
+		echo "Warning ... file: \"$path_to_link\" is not a link and already exists in export path. No link created or destroyed."
+		continue
 	fi
+
+	if [[ -e "$path_to_link" && "$UNLINK" == "yes" ]]; then
+		rm "$path_to_link"
+		continue
+	fi
+
+	export_from_package="$THIS_PACKAGE/$export"
+	if [[ ! -e "$export_from_package" ]]; then
+		echo "Warning ... export: \"$export\" does not exist in package. No link created."
+		continue
+	fi
+
+	ln -sf -- "$export_from_package" "$EXPORT_TO"
 done

@@ -22,8 +22,9 @@ if [[ -e "$new_path_to_package" ]]; then
 	exit 1
 fi
 
-if [[ ! -e "$new_path_to_dot_package" ]]; then
-	echo "File: \"$new_path_to_package\" is not a package ... no changes made."
+if [[ ! -e "$path_to_package" ]]; then
+	echo "File: \"$path_to_package\" is not a package ... no changes made."
+	exit 1
 fi
 
 mv "$path_to_package" "$destination_path"

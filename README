@@ -23,9 +23,11 @@ some_package/
 └── some_package             <-- a starter script with the same name as the package 
 
 package provides helpers for dealing with packages...
- - package_init | initializes packages
- - package_mv   | moves packages around
- - package_rm   | deletes packages
+ - package_init      | initializes packages
+ - package_mv        | moves packages around
+ - package_rm        | deletes packages
+ - package_upgrade   | upgrades existing packages
+... all of these helpers link and unlink when necessary, leaving the export path clean.
 
 Currently, package also provides some basic github integration...
  - package_repo_init | initializes a github repository for the package, requires "gh" (github cli)

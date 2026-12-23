@@ -38,4 +38,4 @@ for export in "${exports[@]}"; do
 	fi
 done
 
-bash "$DOT_PACKAGE/binlink"
+bash -- "$DOT_PACKAGE/binlink"

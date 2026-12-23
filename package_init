@@ -66,6 +66,5 @@ for file in "${copy_to_dot_package[@]}"; do
 done
 
 bash -- "$NEW_DOT_PACKAGE/script_init" -e "$package_name"
-bash -- "$NEW_DOT_PACKAGE/binlink"
 
 echo "package initialization successful."
