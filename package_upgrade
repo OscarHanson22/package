@@ -21,7 +21,7 @@ if [[ "$response" != "y" ]]; then
 fi
 
 overwrite_to_dot_package=(
-	"binlink"
+	"plink"
 	"export_add"
 	"export_rm"
 	"script_init"

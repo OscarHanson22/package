@@ -12,7 +12,7 @@ They have exports which are linked to the user's bin directory of choice.
 The structure of a package is as follows...
 some_package/
 ├── .package/
-│   ├── binlink              <-- links this package's "exports" to the path in "export_path"
+│   ├── plink                <-- links this package's "exports" to the path in "export_path"
 │   ├── export_add           <-- a script that adds an export to "exports"
 │   ├── export_path          <-- the path this package should export all of its scripts/executables to
 │   ├── export_rm            <-- a script that removes an export from "exports"
@@ -22,7 +22,7 @@ some_package/
 ├── README                   <-- an encouragement of documentation :)
 └── some_package             <-- a starter script with the same name as the package 
 
-package provides helpers for dealing with packages...
+package provides exported helpers for dealing with packages...
  - package_init      | initializes packages
  - package_mv        | moves packages around
  - package_rm        | deletes packages
@@ -31,3 +31,10 @@ package provides helpers for dealing with packages...
 
 Currently, package also provides some basic github integration...
  - package_repo_init | initializes a github repository for the package, requires "gh" (github cli)
+
+To get started, package can be initialized for a local machine with:
+
+	./setup_package
+
+This will populate package's export_path and create a file called .package_sources 
+in the user's home directory, which will be added to the user's .bashrc.

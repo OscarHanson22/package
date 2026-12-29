@@ -3,7 +3,7 @@
 if [[ "$#" -ne 2 ]]; then
 	THIS_SCRIPT_NAME="$(basename "$0")"
 	echo ""
-	echo "Utility for easily moving packages. After moving, the package's binlink is called."
+	echo "Utility for easily moving packages. After moving, all exports will are updated."
 	echo ""
 	echo "Usage: "
 	echo "    $THIS_SCRIPT_NAME <path_to_package_dir> <path_to_destination>"
@@ -28,4 +28,4 @@ if [[ ! -e "$path_to_package" ]]; then
 fi
 
 mv "$path_to_package" "$destination_path"
-bash -- "$new_path_to_package/.package/binlink"
+bash -- "$new_path_to_dot_package/plink"

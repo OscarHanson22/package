@@ -27,17 +27,18 @@ if [[ ! -e "$DOT_PACKAGE" ]]; then
 	usage "Must be called in a package."
 fi
 
-exports=("$@")
+removals=("$@")
 export_file="$DOT_PACKAGE/exports"
+export_prefixes_pattern="source "
 
-bash -- "$DOT_PACKAGE/binlink" -u
+bash -- "$DOT_PACKAGE/plink" -u
 
-for export in "${exports[@]}"; do 
-	if grep -q "$export" "$export_file"; then
-		sed -i "/$export/d" "$export_file"
+for removal in "${removals[@]}"; do
+	if grep -q "$removal" "$export_file"; then
+		sed -i "/$removal/d" "$export_file"
 	else
-		echo "Warning ... export: \"$export\" does not exist in exports. No changes made to export file."
+		echo "Warning ... removal: \"$removal\" does not exist in exports. No changes made to export file."
 	fi
 done
 
-bash "$DOT_PACKAGE/binlink"
+bash -- "$DOT_PACKAGE/plink"

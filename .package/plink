@@ -38,9 +38,20 @@ if [[ ! -e "$DOT_PACKAGE" ]]; then
 fi
 
 EXPORT_TO=$(<"$DOT_PACKAGE/export_path")
-readarray -t exports < "$DOT_PACKAGE/exports"
+if [[ -z "$EXPORT_TO" ]]; then
+	usage "Error ... export path (from file export_path) is not set. No changes made."
+elif [[ ! -e "$EXPORT_TO" ]]; then
+	usage "Error ... export path: \"$EXPORT_TO\" does not exist. No changes made."
+fi
 
-for export in "${exports[@]}"; do
+readarray -t exports < "$DOT_PACKAGE/exports"
+SOURCE_FILE="$HOME/.package_sources"
+
+for export_line in "${exports[@]}"; do
+	action="${export_line%% *}" # gets the action prefix of the export line
+	export="${export_line#* }" # gets the filename of the export line
+	[[ "$action" == "$export" ]] && action=""
+
 	path_to_link="$EXPORT_TO/$export"
 	if [[ -e "$path_to_link" && ! -L "$path_to_link" ]]; then
 		echo "Warning ... file: \"$path_to_link\" is not a link and already exists in export path. No link created or destroyed."
@@ -48,7 +59,11 @@ for export in "${exports[@]}"; do
 	fi
 
 	if [[ -e "$path_to_link" && "$UNLINK" == "yes" ]]; then
-		rm "$path_to_link"
+		case "$action" in 
+			"") rm "$path_to_link" ;;
+			source) sed -i "/$export/d" "$SOURCE_FILE" ;;
+			*) echo "Warning ... action in export line: \"$export_line\" not recognized. No link created." ;;
+		esac
 		continue
 	fi
 
@@ -58,5 +73,12 @@ for export in "${exports[@]}"; do
 		continue
 	fi
 
-	ln -sf -- "$export_from_package" "$EXPORT_TO"
+	case "$action" in 
+		"") ln -sf -- "$export_from_package" "$EXPORT_TO" ;;
+		source) 
+			sed -i "/$export/d" "$SOURCE_FILE" 
+			echo "source $export_from_package" >> "$SOURCE_FILE"
+		;;
+		*) echo "Warning ... action in export line: \"$export_line\" not recognized. No link created." ;;
+	esac
 done

@@ -32,6 +32,6 @@ if [[ "$response" != "y" ]]; then
 fi
 
 echo -n "Deleting \"$package_name\" ... "
-bash -- "$package_name/.package/binlink" -u
+bash -- "$package_name/.package/plink" -u
 rm -rf -- "$path_to_package" 
 echo "deletion successful."
